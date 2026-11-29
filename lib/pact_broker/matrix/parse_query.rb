@@ -10,7 +10,7 @@ module PactBroker
       # rubocop: disable Metrics/MethodLength
       def self.call query
         params = Rack::Utils.parse_nested_query(query)
-        selectors = (params["q"] || []).collect do |i|
+        selectors = selector_params(params["q"]).collect do |i|
           parse_selector(i)
         end
         options = {}
@@ -55,8 +55,8 @@ module PactBroker
           options[:main_branch] = params["mainBranch"] == "true"
         end
 
-        if params["ignore"].is_a?(Array)
-          options[:ignore_selectors] = params["ignore"].collect{ |i| parse_selector(i) }
+        if params["ignore"].is_a?(Array) || params["ignore"].is_a?(Hash)
+          options[:ignore_selectors] = selector_params(params["ignore"]).collect{ |i| parse_selector(i) }
         else
           options[:ignore_selectors] = []
         end
@@ -64,8 +64,28 @@ module PactBroker
         return selectors, options
       end
 
+      # Rack parses q[][pacticipant]=Foo into an Array, and the indexed q[0][pacticipant]=Foo
+      # into a Hash keyed by index. A Hash with other keys is a single selector, q[pacticipant]=Foo.
+      def self.selector_params(value)
+        case value
+        when nil then []
+        when Array then value
+        when Hash
+          if value.any? && value.keys.all? { |key| key.match?(/\A\d+\z/) }
+            value.sort_by { |key, _| key.to_i }.collect(&:last)
+          else
+            [value]
+          end
+        else
+          [value]
+        end
+      end
+
+      # A selector that is not a Hash yields an empty selector, which fails validation.
       def self.parse_selector(i)
         p = PactBroker::Matrix::UnresolvedSelector.new
+        return p unless i.is_a?(Hash)
+
         p.pacticipant_name = i["pacticipant"] if i["pacticipant"] && i["pacticipant"] != ""
         p.pacticipant_version_number = i["version"] if i["version"] && i["version"] != ""
         p.latest = true if i["latest"] == "true"
