@@ -65,6 +65,9 @@ en:
       runtime:
         with_error_reference: "An error has occurred. The details have been logged with the reference %{error_reference}"
       validation:
+        blank: "cannot be blank." # TODO move to pactflow en.yml
+        active: "invalid value '%{key}' used for active parameter, it should be a boolean" # TODO move to pactflow en.yml
+        user_type: "invalid user type '%{key}' used for userType parameter, it should be 1 or 0" # TODO move to pactflow en.yml
         no_spaces: "cannot contain spaces"
         single_line: "cannot contain multiple lines"
         environment_not_found: "with name '%{value}' does not exist"
@@ -97,6 +100,7 @@ en:
         cannot_set_currently_deployed_true: The currentlyDeployed property cannot be set back to true. Please record a new deployment.
         cannot_set_currently_supported_true: The currentlySupported property cannot be set back to true. Please record a new deployment.
         invalid_limit: The limit must be 1 or greater.
+        invalid_latestby: The latestby parameter must be one of cvpv, cvp or cp.
         matrix_limit_exceeds_maximum: "The limit must be %{max_limit} or less."
         pacts_for_verification_selector_fallback_tag: "fallbackTag can only be set if latest is true"
         pacts_for_verification_selector_matching_branch_requires_provider_version_branch: the providerVersionBranch must be specified when the selector matchingBranch=true is used
