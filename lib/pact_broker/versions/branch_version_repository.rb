@@ -34,7 +34,7 @@ module PactBroker
             PactBroker::Versions::BranchHead.new(branch: branch, branch_version: branch_version).upsert
           end
           now = Sequel.datetime_class.now
-          Branch.where(id: branch.id).where(Sequel[:updated_at] < now - Rational(60, 86400)).update(updated_at: now)
+          Branch.where(id: branch.id).where(Sequel[:updated_at] < now - 60).update(updated_at: now)
           pacticipant_service.maybe_set_main_branch(version.pacticipant, branch_name)
           branch_version
         end

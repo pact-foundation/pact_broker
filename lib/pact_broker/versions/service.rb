@@ -64,7 +64,7 @@ module PactBroker
       def self.use_tag_as_branch?(version)
         version.tags.count == 0 &&
           PactBroker.configuration.use_first_tag_as_branch &&
-          ((now - version.created_at.to_datetime) * 24 * 60 * 60) <= PactBroker.configuration.use_first_tag_as_branch_time_limit
+          ((now - version.created_at)) <= PactBroker.configuration.use_first_tag_as_branch_time_limit
       end
 
       def self.find_by_ids_in_reverse_order version_ids, pagination_options = {}, eager_load_associations = []
@@ -74,7 +74,7 @@ module PactBroker
       private_class_method :use_tag_as_branch?
 
       def self.now
-        Time.now.utc.to_datetime
+        Time.now.utc.to_time
       end
       private_class_method :now
     end
