@@ -21,6 +21,8 @@ if ENV["SIMPLECOV_COMMAND_NAME"]
 end
 
 SimpleCov.start do
+  enable_coverage :branch
+  enable_coverage :method
   skip "/db/"
   skip "/example/"
   skip "/spec/"
