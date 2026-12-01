@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 module PactBroker
   module Verifications
     class PlaceholderVerification
@@ -15,8 +16,8 @@ module PactBroker
         tags = [OpenStruct.new(name: "master")]
         @provider_version = OpenStruct.new(number: "aaaabbbbccccddddeeeeffff1111222233334444", tags: tags)
         @provider_version_number = @provider_version.number
-        @execution_date = DateTime.now
-        @created_at = DateTime.now
+        @execution_date = Clock.now
+        @created_at = Clock.now
       end
     end
   end

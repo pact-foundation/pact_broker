@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/logging"
 require "pact_broker/matrix/unresolved_selector"
 require "pact_broker/date_helper"
@@ -173,7 +174,7 @@ module PactBroker
       def version_info(version)
         {
           "number" => version.number,
-          "created" => DateHelper.distance_of_time_in_words(version.created_at, DateTime.now) + " ago",
+          "created" => DateHelper.distance_of_time_in_words(version.created_at, Clock.now) + " ago",
           "tags" => version.tags.collect(&:name).sort
         }
       end

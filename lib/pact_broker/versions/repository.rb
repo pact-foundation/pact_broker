@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/logging"
 require "pact_broker/domain/version"
 require "pact_broker/tags/repository"
@@ -75,8 +76,8 @@ module PactBroker
         version_params = {
           number: args[:number],
           pacticipant_id: args[:pacticipant_id],
-          created_at: Time.now,
-          updated_at: Time.now,
+          created_at: Clock.now,
+          updated_at: Clock.now,
           build_url: args[:build_url]
         }.compact
 

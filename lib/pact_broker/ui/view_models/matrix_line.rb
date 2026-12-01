@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/api/pact_broker_urls"
 require "pact_broker/ui/helpers/url_helper"
 require "pact_broker/date_helper"
@@ -160,7 +161,7 @@ module PactBroker
 
         def verification_status
           if @line.verification_executed_at
-            DateHelper.distance_of_time_in_words(@line.verification_executed_at, DateTime.now) + " ago"
+            DateHelper.distance_of_time_in_words(@line.verification_executed_at, Clock.now) + " ago"
           else
             ""
           end
@@ -184,7 +185,7 @@ module PactBroker
         end
 
         def relative_date date
-          DateHelper.distance_of_time_in_words(date, DateTime.now) + " ago"
+          DateHelper.distance_of_time_in_words(date, Clock.now) + " ago"
         end
 
         def pact_published_order

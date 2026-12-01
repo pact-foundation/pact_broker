@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/dataset"
 require "pact_broker/deployments/currently_deployed_version_id"
 
@@ -66,7 +67,7 @@ module PactBroker
         end
 
         def record_undeployed
-          where(undeployed_at: nil).update(undeployed_at: Time.now)
+          where(undeployed_at: nil).update(undeployed_at: Clock.now)
         end
       end
 

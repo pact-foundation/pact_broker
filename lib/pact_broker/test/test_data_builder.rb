@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "json"
 require "pact_broker/string_refinements"
 require "pact_broker/repositories"
@@ -43,8 +44,6 @@ module PactBroker
       include PactBroker::Services
       using PactBroker::StringRefinements
 
-      DAY = 24 * 60 * 60 # seconds; @now is a Time, so arithmetic is in seconds
-
       attr_reader :pacticipant
       attr_reader :consumer
       attr_reader :provider
@@ -62,7 +61,7 @@ module PactBroker
       attr_reader :released_version
 
       def initialize(_params = {})
-        @now = Time.now
+        @now = Clock.now
       end
 
       def comment *_args
@@ -350,7 +349,7 @@ module PactBroker
           content: json_content,
           has_messages: types.has_messages?,
           has_http_interactions: types.has_http_interactions?,
-          created_at: Time.now
+          created_at: Clock.now
         ).save
         self
       end
@@ -436,7 +435,7 @@ module PactBroker
         logs = params[:logs] || "logs"
         webhook_execution_result = PactBroker::Webhooks::WebhookExecutionResult.new(nil, OpenStruct.new(code: "200"), true, logs, nil)
         @webhook_execution = PactBroker::Webhooks::Repository.new.create_execution @triggered_webhook, webhook_execution_result
-        created_at = params[:created_at] || @pact.created_at + 1
+        created_at = params[:created_at] || Clock.seconds_from(1, from: @pact.created_at)
         set_created_at_if_set created_at, :webhook_executions, {id: @webhook_execution.id}
         @webhook_execution = PactBroker::Webhooks::Execution.find(id: @webhook_execution.id)
         self
@@ -565,44 +564,42 @@ module PactBroker
       end
 
       def set_now(time)
-        # Specs pass Date and DateTime values. @now must be a Time, because Time arithmetic is in seconds.
-        # A bare Date has no zone, so assume UTC (as Sequel.typecast_timezone does).
-        @now = time.respond_to?(:hour) ? time.to_time : Time.utc(time.year, time.month, time.day)
+        @now = Clock.coerce(time)
         self
       end
 
       def set_now_date_time date_time
-        @now = date_time.to_time
+        @now = Clock.coerce(date_time)
         self
       end
 
       def add_day
-        @now = @now + DAY
+        @now = Clock.days_from(1, from: @now)
         self
       end
 
       def add_days(days = 1)
-        @now = @now + (days * DAY)
+        @now = Clock.days_from(days, from: @now)
         self
       end
 
       def subtract_day
-        @now = @now - DAY
+        @now = Clock.days_ago(1, from: @now)
         self
       end
 
       def subtract_days(days = 1)
-        @now = @now - (days * DAY)
+        @now = Clock.days_ago(days, from: @now)
         self
       end
 
       def add_minute
-        @now = @now + 60
+        @now = Clock.minutes_from(1, from: @now)
         self
       end
 
       def add_five_minutes
-        @now = @now + (5 * 60)
+        @now = Clock.minutes_from(5, from: @now)
         self
       end
 

@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/logging"
 require "pact_broker/pacts/pact_publication"
 require "pact_broker/domain"
@@ -134,7 +135,7 @@ module PactBroker
       # Only looks back the configured max_wip_lookback_days to keep query fast  
       def get_unverified_pact_ages_in_days(provider)
         max_days = PactBroker.configuration.max_wip_lookback_days
-        cutoff_date = DateTime.now - max_days
+        cutoff_date = Clock.days_ago(max_days)
         
         # Use database-specific date arithmetic that works on both PostgreSQL and SQLite
         # PostgreSQL: CURRENT_DATE - created_at::date returns integer days

@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/dataset"
 require "json"
 require "pact_broker/pacts/content"
@@ -21,7 +22,7 @@ module PactBroker
 
       def before_create
         super
-        self.execution_date ||= DateTime.now
+        self.execution_date ||= Clock.now
       end
 
       dataset_module do

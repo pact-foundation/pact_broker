@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/api/pact_broker_urls"
 require "pact_broker/ui/helpers/url_helper"
 require "pact_broker/date_helper"
@@ -153,7 +154,7 @@ module PactBroker
         end
 
         def webhook_last_execution_date
-          PactBroker::DateHelper.distance_of_time_in_words(@relationship.last_webhook_execution_date, DateTime.now) + " ago"
+          PactBroker::DateHelper.distance_of_time_in_words(@relationship.last_webhook_execution_date, Clock.now) + " ago"
         end
 
         def webhook_url
@@ -169,7 +170,7 @@ module PactBroker
         def last_verified_date
           if @relationship.ever_verified?
             date = latest_verification.execution_date
-            PactBroker::DateHelper.distance_of_time_in_words(date, DateTime.now) + " ago"
+            PactBroker::DateHelper.distance_of_time_in_words(date, Clock.now) + " ago"
           else
             ""
           end
@@ -177,7 +178,7 @@ module PactBroker
 
         def publication_date_of_latest_pact
           date = @relationship.latest_pact.created_at
-          PactBroker::DateHelper.distance_of_time_in_words(date, DateTime.now) + " ago"
+          PactBroker::DateHelper.distance_of_time_in_words(date, Clock.now) + " ago"
         end
 
         def publication_date_of_latest_pact_order

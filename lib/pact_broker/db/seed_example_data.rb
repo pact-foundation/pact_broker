@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/test/test_data_builder"
 require "pact_broker/pacticipants/service"
 
@@ -73,7 +74,7 @@ module PactBroker
       end
 
       def days_ago(days)
-        DateTime.now - days
+        Clock.days_ago(days)
       end
     end
   end

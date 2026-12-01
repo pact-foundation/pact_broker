@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/dataset"
 
 module PactBroker
@@ -44,11 +45,11 @@ module PactBroker
         end
 
         def record_support_ended
-          where(support_ended_at: nil).update(support_ended_at: Time.now)
+          where(support_ended_at: nil).update(support_ended_at: Clock.now)
         end
 
         def set_currently_supported
-          exclude(support_ended_at: nil).update(support_ended_at: nil, updated_at: Time.now)
+          exclude(support_ended_at: nil).update(support_ended_at: nil, updated_at: Clock.now)
         end
       end
 

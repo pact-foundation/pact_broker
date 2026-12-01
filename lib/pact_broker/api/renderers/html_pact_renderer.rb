@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "redcarpet"
 require "pact_broker/api/renderers/markdown/consumer_contract_renderer"
 require "pact_broker/api/pact_broker_urls"
@@ -142,7 +143,7 @@ module PactBroker
         end
 
         def published_date_in_words
-          PactBroker::DateHelper.distance_of_time_in_words(@pact.created_at.to_time, DateTime.now) + " ago"
+          PactBroker::DateHelper.distance_of_time_in_words(@pact.created_at.to_time, Clock.now) + " ago"
         end
 
         def json_url
