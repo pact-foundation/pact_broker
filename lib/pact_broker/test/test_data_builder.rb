@@ -571,11 +571,6 @@ module PactBroker
         self
       end
 
-      def set_now_date_time date_time
-        @now = date_time.to_time
-        self
-      end
-
       def add_day
         @now = @now + DAY
         self
@@ -598,11 +593,6 @@ module PactBroker
 
       def add_minute
         @now = @now + 60
-        self
-      end
-
-      def add_five_minutes
-        @now = @now + (5 * 60)
         self
       end
 
