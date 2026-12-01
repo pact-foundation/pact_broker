@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "date"
 require "sequel"
 
@@ -11,7 +12,7 @@ module PactBroker
       def initialize database_connection, options = {}
         @db = database_connection
         @options = options
-        @cut_off_date = options[:max_age] ? (DateTime.now - options[:max_age]) : DateTime.now
+        @cut_off_date = options[:max_age] ? Clock.days_ago(options[:max_age]) : Clock.now
         @limit = options[:limit] || 1000
       end
 

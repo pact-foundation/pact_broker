@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/versions/branch_version"
 require "pact_broker/services"
 require "pact_broker/logging"
@@ -29,12 +30,12 @@ module PactBroker
           if branch_version
             PactBroker.logger.debug("Branch version already exists #{branch_version.inspect}")
           else
-            PactBroker.logger.info("Creating branch version time: #{Time.now}")
+            PactBroker.logger.info("Creating branch version time: #{Clock.now}")
             branch_version = PactBroker::Versions::BranchVersion.new(version: version, branch: branch, auto_created: auto_created).insert_ignore
             PactBroker::Versions::BranchHead.new(branch: branch, branch_version: branch_version).upsert
           end
-          now = Time.now
-          Branch.where(id: branch.id).where(Sequel[:updated_at] < now - 60).update(updated_at: now)
+          now = Clock.now
+          Branch.where(id: branch.id).where(Sequel[:updated_at] < Clock.seconds_ago(60, from: now)).update(updated_at: now)
           pacticipant_service.maybe_set_main_branch(version.pacticipant, branch_name)
           branch_version
         end

@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 module PactBroker
   module Pacts
     module PactPublicationWipDatasetModule
@@ -23,7 +24,7 @@ module PactBroker
             # to avoid old stale branches causing cartesian explosion.
             # Filter by verification execution_date rather than version created_at
             # to avoid incorrectly excluding old versions with recent verifications.
-            recent_branch_cutoff = DateTime.now - PactBroker.configuration.verified_by_other_branch_before_this_branch_look_back
+            recent_branch_cutoff = Clock.days_ago(PactBroker.configuration.verified_by_other_branch_before_this_branch_look_back)
 
             branch_versions_join = {
               Sequel[:verifications][:provider_version_id] => Sequel[:branch_versions][:version_id],
@@ -52,7 +53,7 @@ module PactBroker
 
       def successfully_verified_by_provider_branch_when_not_wip(provider_id, provider_version_branch)
         # Only check verifications from last N days (old verifications unlikely relevant for WIP)
-        recent_cutoff = DateTime.now - PactBroker.configuration.verified_by_other_branch_before_this_branch_look_back
+        recent_cutoff = Clock.days_ago(PactBroker.configuration.verified_by_other_branch_before_this_branch_look_back)
         successful_verifications = VerificationForWipCalculations
                                      .select(:pact_version_id)
                                      .distinct

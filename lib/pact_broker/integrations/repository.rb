@@ -1,3 +1,4 @@
+require "pact_broker/clock"
 require "pact_broker/integrations/integration"
 require "pact_broker/repositories/scopes"
 
@@ -22,8 +23,8 @@ module PactBroker
           Integration.new(
             consumer_id: consumer_id,
             provider_id: provider_id,
-            created_at: Time.now,
-            contract_data_updated_at: Time.now
+            created_at: Clock.now,
+            contract_data_updated_at: Clock.now
           ).insert_ignore
         end
         nil
@@ -39,7 +40,7 @@ module PactBroker
       def create_for_pacts(objects_with_consumer_and_provider)
         published_integrations = objects_with_consumer_and_provider.collect{ |i| { consumer_id: i.consumer.id, provider_id: i.provider.id } }
         existing_integrations = Sequel::Model.db[:integrations].select(:consumer_id, :provider_id).where(Sequel.|(*published_integrations) ).all
-        new_integrations = (published_integrations - existing_integrations).collect{ |i| i.merge(created_at: Time.now, contract_data_updated_at: Time.now) }
+        new_integrations = (published_integrations - existing_integrations).collect{ |i| i.merge(created_at: Clock.now, contract_data_updated_at: Clock.now) }
         Integration.dataset.insert_ignore.multi_insert(new_integrations)
       end
 
@@ -88,7 +89,7 @@ module PactBroker
 
         Integration
           .where(criteria)
-          .update(contract_data_updated_at: Time.now)
+          .update(contract_data_updated_at: Clock.now)
       end
     end
   end
