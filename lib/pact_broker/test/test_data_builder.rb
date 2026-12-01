@@ -43,6 +43,8 @@ module PactBroker
       include PactBroker::Services
       using PactBroker::StringRefinements
 
+      DAY = 24 * 60 * 60 # seconds; @now is a Time, so arithmetic is in seconds
+
       attr_reader :pacticipant
       attr_reader :consumer
       attr_reader :provider
@@ -434,7 +436,7 @@ module PactBroker
         logs = params[:logs] || "logs"
         webhook_execution_result = PactBroker::Webhooks::WebhookExecutionResult.new(nil, OpenStruct.new(code: "200"), true, logs, nil)
         @webhook_execution = PactBroker::Webhooks::Repository.new.create_execution @triggered_webhook, webhook_execution_result
-        created_at = params[:created_at] || @pact.created_at + Rational(1, 86400)
+        created_at = params[:created_at] || @pact.created_at + 1
         set_created_at_if_set created_at, :webhook_executions, {id: @webhook_execution.id}
         @webhook_execution = PactBroker::Webhooks::Execution.find(id: @webhook_execution.id)
         self
@@ -562,43 +564,43 @@ module PactBroker
         @now = nil
       end
 
-      def set_now date
-        @now = date.to_date
+      def set_now(time)
+        @now = time
         self
       end
 
       def set_now_date_time date_time
-        @now = date_time
+        @now = date_time.to_time
         self
       end
 
       def add_day
-        @now = @now + 1
+        @now = @now + DAY
         self
       end
 
       def add_days(days = 1)
-        @now = @now + days
+        @now = @now + (days * DAY)
         self
       end
 
       def subtract_day
-        @now = @now - 1
+        @now = @now - DAY
         self
       end
 
       def subtract_days(days = 1)
-        @now = @now - days
+        @now = @now - (days * DAY)
         self
       end
 
       def add_minute
-        @now = @now + (1.0/(24*60))
+        @now = @now + 60
         self
       end
 
       def add_five_minutes
-        @now = @now + (1.0/(24*60)*5)
+        @now = @now + (5 * 60)
         self
       end
 
