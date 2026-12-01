@@ -565,7 +565,9 @@ module PactBroker
       end
 
       def set_now(time)
-        @now = time
+        # Specs pass Date and DateTime values. @now must be a Time, because Time arithmetic is in seconds.
+        # A bare Date has no zone, so assume UTC (as Sequel.typecast_timezone does).
+        @now = time.respond_to?(:hour) ? time.to_time : Time.utc(time.year, time.month, time.day)
         self
       end
 

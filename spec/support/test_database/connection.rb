@@ -41,14 +41,11 @@ module PactBroker
     end
 
     def self.connect(db_credentials)
-      # Keep this conifiguration in sync with lib/pact_broker/app.rb#configure_database_connection
-      
+      # Keep this configuration in sync with lib/pact_broker/app.rb#configure_database_connection
       if ENV["DEBUG"] == "true"
         logger = PactBroker.logger
       end
       if db_credentials.fetch("adapter") == "sqlite"
-        db_file = db_credentials.fetch("database")
-        File.delete(db_file) if File.exist?(db_file)
         FileUtils.mkdir_p(File.dirname(db_credentials.fetch("database")))
       end
       PactBroker.logger.info "Connecting to #{db_credentials['adapter']} database #{db_credentials['database']}."
