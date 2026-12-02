@@ -18,7 +18,7 @@ module PactBroker
         let(:webhook) { double("webhook", uuid: "1234") }
 
         let(:webhook_execution) do
-          instance_double(PactBroker::Webhooks::Execution, logs: "foo", success: true, created_at: td.in_utc { DateTime.new(2024, 1, 1) }  )
+          instance_double(PactBroker::Webhooks::Execution, logs: "foo", success: true, created_at: Time.utc(2024, 1, 1))
         end
 
         let(:user_options) { { base_url: "http://example.org" } }

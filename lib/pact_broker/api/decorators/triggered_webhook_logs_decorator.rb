@@ -7,7 +7,8 @@ module PactBroker
         class WebhookExecutionDecorator < BaseDecorator
           property  :success
           property  :logs
-          property  :created_at, as: :createdAt
+          # Sequel now returns Time. Convert back to DateTime so the JSON is unchanged from before #1108.
+          property  :created_at, as: :createdAt, getter: ->(represented:, **) { d = represented.created_at; d.is_a?(Time) ? d.to_datetime : d }
         end
 
 

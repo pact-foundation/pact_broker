@@ -184,7 +184,7 @@ module PactBroker
 
         def where_age_less_than(days)
           start_date = Date.today - days
-          where{ versions[:created_at] >= start_date }
+          where { versions[:created_at] >= start_date }
         end
 
         def delete
