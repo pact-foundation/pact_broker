@@ -19,7 +19,7 @@ module PactBroker
             test_results: { "arbitrary" => "json" },
             build_url: "http://build-url",
             pact_version_sha: "1234",
-            execution_date: DateTime.now,
+            execution_date: execution_date,
             provider_version_tags: provider_version_tags,
             verified_by_implementation: "Ruby",
             verified_by_version: "1234",
@@ -38,6 +38,8 @@ module PactBroker
           )
         end
 
+        let(:execution_date) { Time.utc(2021, 9, 1, 0, 7, 21) }
+
         let(:provider_version_tags) { [instance_double(PactBroker::Domain::Tag, name: "prod", latest?: true)] }
 
         let(:options) { { user_options: { base_url: "http://example.org", pact: pact } } }
@@ -48,6 +50,10 @@ module PactBroker
 
         it "includes the success status" do
           expect(subject[:success]).to eq true
+        end
+
+        it "includes the verification date as an ISO 8601 date-time" do
+          expect(subject[:verificationDate]).to eq "2021-09-01T00:07:21+00:00"
         end
 
         it "includes the provider version" do
