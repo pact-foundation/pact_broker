@@ -5,7 +5,7 @@ require "pact_broker/db/migrate_data"
 require "pact_broker/db/version"
 require "pact_broker/db/table_dependency_calculator"
 
-Sequel.datetime_class = DateTime
+
 
 module PactBroker
   module DB

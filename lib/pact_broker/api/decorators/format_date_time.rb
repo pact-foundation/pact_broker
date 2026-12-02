@@ -2,9 +2,9 @@ module PactBroker
   module Api
     module Decorators
       module FormatDateTime
-        # Keep this in sync with Sequel.datetime_class.
-        # Needs to be upgraded from DateTime to Time as Time is deprecated
-        DATE_TIME_CLASS = DateTime
+        # Sequel.datetime_class has been deprecated, defaults to Time
+        # This from DateTime to Time as DateTime is deprecated
+        DATE_TIME_CLASS = Time
 
         def self.call(date_time)
           if date_time.is_a?(String)

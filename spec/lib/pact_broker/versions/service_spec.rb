@@ -55,6 +55,24 @@ module PactBroker
             end
           end
 
+          context "when use_first_tag_as_branch is true" do
+            before do
+              td.create_consumer(pacticipant_name)
+                .create_consumer_version(version_number)
+                .create_consumer_version_tag("foo")
+
+            end
+
+            let(:use_first_tag_as_branch) { true }
+
+            it "creates the branch" do
+              version = td
+                          .find_version(pacticipant_name, version_number)
+              tag = PactBroker::Domain::Tag.where(name: "foo")
+              PactBroker::Versions::Service.maybe_set_version_branch_from_tag(version, tag)
+            end
+          end
+
           context "when the version was outside of the time difference limit" do
             before do
               version = td.create_consumer(pacticipant_name)
