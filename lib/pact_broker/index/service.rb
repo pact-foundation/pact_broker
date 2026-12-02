@@ -65,7 +65,7 @@ module PactBroker
         # We only need to know if a webhook exists for an integration, not what its properties are
         webhooks = PactBroker::Webhooks::Webhook.select(:consumer_id, :provider_id).distinct.all
 
-        pact_publication_query = head_pact_publications(options)
+        pact_publication_query = head_pact_publications(options.merge(with_pagination_record_count: true))
         pagination_record_count = pact_publication_query.pagination_record_count
 
         pact_publications = pact_publication_query
@@ -183,7 +183,7 @@ module PactBroker
           ))
 
           # Return early if there is no pacticipant matches the input name
-          return base.paginate(options[:page_number] || DEFAULT_PAGE_NUMBER, options[:page_size] || DEFAULT_PAGE_SIZE) if pacticipant_ids.empty?
+          return paginate(base, options) if pacticipant_ids.empty?
         end
 
         ids_query = if options[:view]
@@ -268,13 +268,24 @@ module PactBroker
           Sequel.asc(Sequel.function(:lower, Sequel[:providers][:name]))
         ]
 
-        pact_number = options[:page_number] || DEFAULT_PAGE_NUMBER
-        page_size = options[:page_size] || DEFAULT_PAGE_SIZE
-
-        query.order(*order_columns).paginate(pact_number, page_size)
+        paginate(query.order(*order_columns), options)
       end
 
-      private_class_method :base_query, :query_pact_publication_ids_by_tags, :pact_pacticipant_ids_by_name, :select_columns_and_order
+      # Sequel's paginate runs a count over the whole query straight away. Only the server side
+      # rendered UI shows the total, so the other callers (the API dashboards) get a plain limit
+      # and offset, which halves the database time for each page.
+      def self.paginate(query, options)
+        page_number = options[:page_number] || DEFAULT_PAGE_NUMBER
+        page_size = options[:page_size] || DEFAULT_PAGE_SIZE
+
+        if options[:with_pagination_record_count]
+          query.paginate(page_number, page_size)
+        else
+          query.limit(page_size, (page_number - 1) * page_size)
+        end
+      end
+
+      private_class_method :base_query, :query_pact_publication_ids_by_tags, :pact_pacticipant_ids_by_name, :select_columns_and_order, :paginate
     end
   end
 end
