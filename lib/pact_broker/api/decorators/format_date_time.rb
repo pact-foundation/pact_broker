@@ -2,8 +2,7 @@ module PactBroker
   module Api
     module Decorators
       module FormatDateTime
-        # Sequel.datetime_class has been deprecated, defaults to Time
-        # This from DateTime to Time as DateTime is deprecated
+        # Sequel now returns Time values (Sequel.datetime_class= is deprecated), so this is Time rather than DateTime.
         DATE_TIME_CLASS = Time
 
         def self.call(date_time)
