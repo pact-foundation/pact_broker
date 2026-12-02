@@ -394,6 +394,52 @@ module PactBroker
             expect(rows.size).to eq 2
           end
         end
+
+        context "with pagination" do
+          let(:rows) { subject.find_index_items_for_api(page_number: page_number, page_size: 2) }
+
+          before do
+            td.create_pact_with_hierarchy("Foo1", "1", "Bar1")
+              .create_pact_with_hierarchy("Foo2", "1", "Bar2")
+              .create_pact_with_hierarchy("Foo3", "1", "Bar3")
+          end
+
+          context "the first page" do
+            let(:page_number) { 1 }
+
+            it "returns the first page of rows in order" do
+              expect(rows.collect(&:consumer_name)).to eq ["Foo1", "Foo2"]
+            end
+          end
+
+          context "the second page" do
+            let(:page_number) { 2 }
+
+            it "returns the remaining rows" do
+              expect(rows.collect(&:consumer_name)).to eq ["Foo3"]
+            end
+          end
+
+          # The API decorators do not output a total, so counting the full dashboard query
+          # (a UNION of the latest pact subqueries) only doubles the database time per page.
+          it "does not run a count query" do
+            statements = MatrixBaseline::QueryCapture.call { rows }
+            expect(statements.grep(/count\(\*\)/i)).to be_empty
+          end
+        end
+      end
+
+      describe "find_index_items with pagination" do
+        before do
+          td.create_pact_with_hierarchy("Foo1", "1", "Bar1")
+            .create_pact_with_hierarchy("Foo2", "1", "Bar2")
+        end
+
+        # The server side rendered UI shows the total, so it still needs the count
+        it "still counts the records" do
+          statements = MatrixBaseline::QueryCapture.call { subject.find_index_items(page_number: 1, page_size: 1) }
+          expect(statements.grep(/count\(\*\)/i).size).to eq 1
+        end
       end
     end
   end
