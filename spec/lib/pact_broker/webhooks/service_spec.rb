@@ -146,6 +146,53 @@ module PactBroker
           end
         end
 
+        context "when the incoming parameters contain a blank header that does not exist on the webhook" do
+          let(:headers) { { "Authorization" => "existing" } }
+          let(:params) do
+            {
+              "request" => {
+                "url" => "http://url",
+                "headers" => {
+                  "" => ""
+                }
+              }
+            }
+          end
+
+          it "does not store a nil header value" do
+            updated_webhook = nil
+            allow_any_instance_of(PactBroker::Webhooks::Repository).to receive(:update_by_uuid) do | _instance, _uuid, webhook |
+              updated_webhook = webhook
+              true
+            end
+            subject
+            expect(updated_webhook.request.headers.values).to_not include(nil)
+          end
+        end
+
+        context "when the incoming parameters contain a *** header that does not exist on the webhook" do
+          let(:params) do
+            {
+              "request" => {
+                "url" => "http://url",
+                "headers" => {
+                  "X-Secret" => "*****"
+                }
+              }
+            }
+          end
+
+          it "does not store a nil header value" do
+            updated_webhook = nil
+            allow_any_instance_of(PactBroker::Webhooks::Repository).to receive(:update_by_uuid) do | _instance, _uuid, webhook |
+              updated_webhook = webhook
+              true
+            end
+            subject
+            expect(updated_webhook.request.headers.values).to_not include(nil)
+          end
+        end
+
         context "the incoming parameters contain a password" do
           let(:params) do
             {
