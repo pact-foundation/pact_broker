@@ -30,7 +30,7 @@ group :test do
   end
   gem "rack-test", ">= 0.6.3", "< 3.0.0"
   gem "bundler-audit", "~>0.4"
-  gem "webmock", "~>3.9"
+  gem "webmock", "~>4.0"
   gem "rspec", "~>3.0"
   gem "rspec-its", "~>1.2"
   gem "database_cleaner", "~>1.8", ">= 1.8.1"
