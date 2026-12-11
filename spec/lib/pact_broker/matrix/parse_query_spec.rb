@@ -1,3 +1,4 @@
+require "rack"
 require "pact_broker/matrix/parse_query"
 
 module PactBroker
@@ -313,6 +314,26 @@ module PactBroker
 
           it "does not set the latest option" do
             expect(subject.last).to_not have_key(:latest)
+          end
+        end
+
+        context "when hash has edge cases" do
+          subject { ParseQuery.selector_params(value) }
+
+          describe "no keys" do
+            let(:value) { Rack::QueryParser::Params.new({}) }
+
+            it "returns the hash wrapped in an array" do
+              expect(subject).to eq([value])
+            end
+          end
+
+          describe "keys are not numeric" do
+            let(:value) { Rack::QueryParser::Params.new({"10" => "bar", "foo" => "20"}) }
+
+            it "returns the hash wrapped in an array" do
+              expect(subject).to eq([value])
+            end
           end
         end
       end
