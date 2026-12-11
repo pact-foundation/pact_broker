@@ -1,3 +1,3 @@
 module PactBroker
-  VERSION = "2.125.0"
+  VERSION = "2.125.1"
 end

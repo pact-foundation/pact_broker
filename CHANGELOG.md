@@ -1,3 +1,18 @@
+## [2.125.1] _2026-12-11_
+
+### 🐛 Bug Fixes
+
+-   Skip the pagination count query for the API dashboard
+-   Accept a mix of page/size and pageNumber/pageSize pagination params ([#1112](https://github.com/pact-foundation/pact_broker/issues/1112))
+-   Render verificationDate as an ISO 8601 date-time ([#1116](https://github.com/pact-foundation/pact_broker/issues/1116))
+-   Render verificationDate and webhook log createdAt as before the switch to Time ([#1118](https://github.com/pact-foundation/pact_broker/issues/1118))
+-   Don't store null webhook header values on update ([#1119](https://github.com/pact-foundation/pact_broker/issues/1119))
+-   _(matrix)_ Answer indexed selectors and an unknown latestby ([#1115](https://github.com/pact-foundation/pact_broker/issues/1115))
+
+### 🛠️ Miscellaneous Tasks
+
+-   DateTime and Sequel.date_time_class has been deprecated. Sequel now defaults to Time. ([#1108](https://github.com/pact-foundation/pact_broker/issues/1108))
+
 ## [2.125.0] _2026-11-24_
 
 ### 🚀 Features
