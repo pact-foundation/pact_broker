@@ -238,6 +238,24 @@ module PactBroker
           end
         end
 
+        context "with an unknown latestby" do
+          let(:options) { { latestby: { "pacticipant" => ["Foo"] } } }
+          let(:selectors) { [] }
+
+          it "returns an error message" do
+            expect(subject.last).to eq "The latestby parameter must be one of cvpv, cvp or cp."
+          end
+        end
+
+        context "with a known latestby" do
+          let(:options) { { latestby: "cvp" } }
+          let(:selectors) { [] }
+
+          it "does not return a latestby error" do
+            expect(subject).to_not include(a_string_including("latestby"))
+          end
+        end
+
         describe "the matrix_max_limit" do
           let(:selectors) { [] }
 

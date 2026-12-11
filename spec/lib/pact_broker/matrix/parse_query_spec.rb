@@ -1,3 +1,4 @@
+require "rack"
 require "pact_broker/matrix/parse_query"
 
 module PactBroker
@@ -35,6 +36,45 @@ module PactBroker
           let(:query) { "q[][wrong]=Foo&q[][blah]=1.2.3" }
 
           it "returns nil keys or values" do
+            expect(subject.first).to eq [{}]
+          end
+        end
+
+        context "with indexed selectors" do
+          let(:query) { "q[10][pacticipant]=Baz&q[0][pacticipant]=Foo&q[0][version]=1.2.3&q[2][pacticipant]=Bar&q[2][latest]=true" }
+
+          it "extracts the selectors in index order" do
+            expect(subject.first).to eq([
+              PactBroker::Matrix::UnresolvedSelector.new(pacticipant_name: "Foo", pacticipant_version_number: "1.2.3"),
+              PactBroker::Matrix::UnresolvedSelector.new(pacticipant_name: "Bar", latest: true),
+              PactBroker::Matrix::UnresolvedSelector.new(pacticipant_name: "Baz")
+            ])
+          end
+        end
+
+        context "with indexed ignore selectors" do
+          let(:query) { "q[][pacticipant]=Foo&ignore[1][pacticipant]=Baz&ignore[0][pacticipant]=Bar" }
+
+          it "extracts the ignore selectors in index order" do
+            expect(subject.last[:ignore_selectors]).to eq([
+              PactBroker::Matrix::UnresolvedSelector.new(pacticipant_name: "Bar"),
+              PactBroker::Matrix::UnresolvedSelector.new(pacticipant_name: "Baz")
+            ])
+          end
+        end
+
+        context "with selectors that are not key/value sets" do
+          let(:query) { "q[]=Foo&q[][]=Bar" }
+
+          it "returns an empty selector for each" do
+            expect(subject.first).to eq [{}, {}]
+          end
+        end
+
+        context "with a single q value" do
+          let(:query) { "q=Foo" }
+
+          it "returns an empty selector" do
             expect(subject.first).to eq [{}]
           end
         end
@@ -114,6 +154,14 @@ module PactBroker
 
           it "sets the limit" do
             expect(subject.last[:limit]).to eq "200"
+          end
+        end
+
+        context "when days is specified" do
+          let(:query) { "days=7" }
+
+          it "sets the days" do
+            expect(subject.last[:days]).to eq 7
           end
         end
 
@@ -266,6 +314,26 @@ module PactBroker
 
           it "does not set the latest option" do
             expect(subject.last).to_not have_key(:latest)
+          end
+        end
+
+        context "when hash has edge cases" do
+          subject { ParseQuery.selector_params(value) }
+
+          describe "no keys" do
+            let(:value) { Rack::QueryParser::Params.new({}) }
+
+            it "returns the hash wrapped in an array" do
+              expect(subject).to eq([value])
+            end
+          end
+
+          describe "keys are not numeric" do
+            let(:value) { Rack::QueryParser::Params.new({"10" => "bar", "foo" => "20"}) }
+
+            it "returns the hash wrapped in an array" do
+              expect(subject).to eq([value])
+            end
           end
         end
       end

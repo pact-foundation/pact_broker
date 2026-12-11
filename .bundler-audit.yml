@@ -2,3 +2,5 @@
 ignore:
   # Ignore WEBrick CVE
   - CVE-2026-38969
+  # Ignore Excon: Upgrade to 1.9.0 requires Ruby >= 3.3.0
+  - GHSA-h8qf-v835-mx7g
