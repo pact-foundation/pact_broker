@@ -8,7 +8,7 @@ module PactBroker
 
       # rubocop: disable Metrics/CyclomaticComplexity
       # rubocop: disable Metrics/MethodLength
-      def self.call query
+      def self.call(query)
         params = Rack::Utils.parse_nested_query(query)
         selectors = selector_params(params["q"]).collect do |i|
           parse_selector(i)

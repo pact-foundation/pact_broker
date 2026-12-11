@@ -156,6 +156,14 @@ module PactBroker
           end
         end
 
+        context "when days is specified" do
+          let(:query) { "days=7" }
+
+          it "sets the days" do
+            expect(subject.last[:days]).to eq 7
+          end
+        end
+
         context "when there are ignored selectors" do
           let(:query) { "q[][pacticipant]=Foo&q[][tag]=prod&ignore[][pacticipant]=Bar&ignore[][pacticipant]=Waffle&ignore[][version]=1" }
 
