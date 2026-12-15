@@ -84,6 +84,30 @@ module PactBroker
             expect(subject).to include matrix_url
           end
 
+          context "with markdown characters and an unbalanced parenthesis in an interaction" do
+            let(:json_content) do
+              {
+                consumer: { name: consumer_name },
+                provider: { name: provider_name },
+                interactions: [
+                  {
+                    description: "Client.list_things(id=1)",
+                    providerState: "a thing-like (object exists",
+                    request: { method: "GET", path: "/things" },
+                    response: { status: 200 }
+                  }
+                ]
+              }.to_json
+            end
+
+            it "links the summary to the anchor of the interaction" do
+              link_target = subject[/href="#([^"]*)"/, 1]
+              anchor_name = subject[/<a name="([^"]*)"/, 1]
+              expect(link_target).to eq "client_list_things_id_1_given_a_thing-like_object_exists"
+              expect(anchor_name).to eq link_target
+            end
+          end
+
           context "with dodgey data" do
             let(:consumer_name) { '<script>alert("consumer");</script>' }
             let(:provider_name) { '<script>alert("provider");</script>' }

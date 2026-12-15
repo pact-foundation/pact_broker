@@ -29,8 +29,19 @@ module PactBroker
                 interaction["providerState"] = "a thing exists"
               end
 
-              it "escapes the HTML characters" do
-                expect(subject.id).to eq "an_alligator_with_&gt;_100_legs_exists_given_a_thing_exists"
+              it "replaces the HTML characters" do
+                expect(subject.id).to eq "an_alligator_with_100_legs_exists_given_a_thing_exists"
+              end
+            end
+
+            context "with markdown characters in the description and the provider state" do
+              before do
+                interaction["description"] = "Client.list_things(id=1)"
+                interaction["providerState"] = "a thing-like (object) exists"
+              end
+
+              it "replaces them, so the id needs no escaping in a markdown link or an HTML anchor" do
+                expect(subject.id).to eq "client_list_things_id_1_given_a_thing-like_object_exists"
               end
             end
           end
