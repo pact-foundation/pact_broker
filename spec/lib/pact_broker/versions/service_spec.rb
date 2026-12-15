@@ -55,21 +55,15 @@ module PactBroker
             end
           end
 
-          context "when use_first_tag_as_branch is true" do
+          context "when the version has no tags and no branch" do
             before do
               td.create_consumer(pacticipant_name)
                 .create_consumer_version(version_number)
-                .create_consumer_version_tag("foo")
-
             end
 
-            let(:use_first_tag_as_branch) { true }
-
-            it "creates the branch" do
-              version = td
-                          .find_version(pacticipant_name, version_number)
-              tag = PactBroker::Domain::Tag.where(name: "foo")
-              PactBroker::Versions::Service.maybe_set_version_branch_from_tag(version, tag)
+            it "creates a branch named after the tag" do
+              subject
+              expect(td.find_version(pacticipant_name, version_number).branch_names).to eq [tag_name]
             end
           end
 
