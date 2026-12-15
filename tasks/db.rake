@@ -106,14 +106,19 @@ namespace :db do
     end
   end
 
+  desc "Start a postgres container (override with POSTGRES_VERSION, POSTGRES_CONTAINER_NAME, POSTGRES_PORT)"
   task "docker:start" do
-    load "tasks/docker_database.rb"
-    DockerDatabase.start(name: "postgres-for-pact-broker", port: "5433")
+    env = {
+      "POSTGRES_CONTAINER_NAME" => ENV.fetch("POSTGRES_CONTAINER_NAME", "postgres-for-pact-broker"),
+      "POSTGRES_PORT" => ENV.fetch("POSTGRES_PORT", "5433")
+    }
+    sh env, "script/docker/db-start.sh"
   end
 
+  desc "Stop and remove the postgres container (override with POSTGRES_CONTAINER_NAME)"
   task "docker:stop" do
-    load "tasks/docker_database.rb"
-    DockerDatabase.stop_and_remove("postgres-for-pact-broker")
+    env = { "POSTGRES_CONTAINER_NAME" => ENV.fetch("POSTGRES_CONTAINER_NAME", "postgres-for-pact-broker") }
+    sh env, "script/docker/db-rm.sh"
   end
 
   # task :create => 'db:env' do
