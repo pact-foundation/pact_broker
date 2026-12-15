@@ -4,10 +4,12 @@
 #
 # --cpu-period=100000 --cpu-quota=50000 \
 #
-POSTGRES_VERSION=${1:-${POSTGRES_VERSION:-14}}
+POSTGRES_VERSION=${1:-${POSTGRES_VERSION:-17}}
+POSTGRES_CONTAINER_NAME=${2:-${POSTGRES_CONTAINER_NAME:-pact-broker-postgres}}
+POSTGRES_PORT=${3:-${POSTGRES_PORT:-5432}}
 
-docker run --name pact-broker-postgres \
+docker run --name "${POSTGRES_CONTAINER_NAME}" \
 	-e POSTGRES_PASSWORD=postgres \
-	-p 5432:5432 \
-	-v $PWD:/data \
-	-d postgres:$POSTGRES_VERSION
+	-p "${POSTGRES_PORT}":5432 \
+	-v "$PWD":/data \
+	-d postgres:"${POSTGRES_VERSION}"
