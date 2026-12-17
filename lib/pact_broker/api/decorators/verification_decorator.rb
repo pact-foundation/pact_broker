@@ -12,7 +12,8 @@ module PactBroker
         property :provider_name, as: :providerName, writeable: false
         property :provider_version_number, as: :providerApplicationVersion, writeable: false
         property :success
-        property :execution_date, as: :verificationDate
+        # Sequel now returns Time. Convert back to DateTime so the JSON is unchanged from before #1108.
+        property :execution_date, as: :verificationDate, getter: ->(represented:, **) { d = represented.execution_date; d.is_a?(Time) ? d.to_datetime : d }
         property :build_url, as: :buildUrl
         property :test_results, as: :testResults
         nested :verifiedBy do

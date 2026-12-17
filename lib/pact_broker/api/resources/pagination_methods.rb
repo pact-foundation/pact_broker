@@ -2,21 +2,17 @@ module PactBroker
   module Api
     module Resources
       module PaginationMethods
-        # rubocop: disable Metrics/CyclomaticComplexity
+        # Accepts the page/size format and the legacy pageNumber/pageSize format, and a mix of the two
+        # (eg. page=2&pageSize=500). When both formats give the same parameter, page/size is used.
         def pagination_options
-          if request.query["page"] || request.query["size"]
-            {
-              page_number: request.query["page"]&.to_i || 1,
-              page_size: request.query["size"]&.to_i || 100
-            }
-          elsif request.query["pageNumber"] || request.query["pageSize"]
-            {
-              page_number: request.query["pageNumber"]&.to_i || 1,
-              page_size: request.query["pageSize"]&.to_i || 100
-            }
-          else
-            {}
-          end
+          page_number = request.query["page"] || request.query["pageNumber"]
+          page_size = request.query["size"] || request.query["pageSize"]
+          return {} unless page_number || page_size
+
+          {
+            page_number: (page_number || 1).to_i,
+            page_size: (page_size || 100).to_i
+          }
         end
 
         def default_pagination_options

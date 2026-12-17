@@ -1,4 +1,2 @@
 ---
-ignore:
-  # Ignore WEBrick CVE
-  - CVE-2026-38969
+ignore: []

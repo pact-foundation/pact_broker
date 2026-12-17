@@ -16,6 +16,8 @@ module PactBroker
       extend PactBroker::Messages
       using PactBroker::StringRefinements
 
+      LATESTBY_VALUES = %w[cvpv cvp cp].freeze
+
       def can_i_deploy(selectors, options = {})
         # No point doing the deployment status summary if no versions are specified.
         query_results = find(selectors, options)
@@ -135,6 +137,8 @@ module PactBroker
         if options[:environment_name]&.not_blank? && environment_service.find_by_name(options[:environment_name]).nil?
           error_messages << message("errors.validation.environment_with_name_not_found", name: options[:environment_name])
         end
+
+        error_messages << message("errors.validation.invalid_latestby") if options[:latestby] && !LATESTBY_VALUES.include?(options[:latestby])
 
         if options[:limit] && options[:limit].to_i < 1
           error_messages << message("errors.validation.invalid_limit")

@@ -89,7 +89,7 @@ module PactBroker
               original_updated_at = branch.updated_at
               now = (original_updated_at.to_time.utc + 3600)
               Timecop.freeze(now) { subject }
-              expect(branch.refresh.updated_at.to_time.to_i).to eq(now.to_i)
+              expect(branch.refresh.updated_at.to_i).to eq(now.to_i)
               expect(branch.updated_at).to be > original_updated_at
             end
           end
