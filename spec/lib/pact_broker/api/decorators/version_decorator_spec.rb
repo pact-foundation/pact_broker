@@ -146,6 +146,24 @@ module PactBroker
                 expect(entry[:undeployed_at]).to be_nil
               end
             end
+
+            context "when an environment is deleted after the deployed versions were loaded" do
+              let(:deployed_versions) do
+                td.create_deployed_version_for_consumer_version(environment_name: "test")
+                  .create_environment("deleted")
+                  .create_deployed_version_for_consumer_version
+                PactBroker::Deployments::DeployedVersion.where(version_id: version.id).order(:id).all
+              end
+
+              before do
+                options
+                PactBroker::Deployments::EnvironmentService.delete(PactBroker::Deployments::Environment.find(name: "deleted").uuid)
+              end
+
+              it "leaves out the deployed version whose environment was deleted" do
+                expect(subject[:_links][:'pb:deployed-environments'].collect { | link | link[:name] }).to eq ["Test"]
+              end
+            end
           end
 
           context "when application is released to an env" do
@@ -161,6 +179,24 @@ module PactBroker
               expect(entry).to_not include(:application_instance)
               expect(entry[:released_at]).to_not be_nil
               expect(entry[:support_ended_at]).to be_nil
+            end
+
+            context "when an environment is deleted after the released versions were loaded" do
+              let(:released_versions) do
+                td.create_released_version_for_consumer_version(environment_name: "test")
+                  .create_environment("deleted")
+                  .create_released_version_for_consumer_version
+                PactBroker::Deployments::ReleasedVersion.where(version_id: version.id).order(:id).all
+              end
+
+              before do
+                options
+                PactBroker::Deployments::EnvironmentService.delete(PactBroker::Deployments::Environment.find(name: "deleted").uuid)
+              end
+
+              it "leaves out the released version whose environment was deleted" do
+                expect(subject[:_links][:'pb:released-environments'].collect { | link | link[:name] }).to eq ["Test"]
+              end
             end
           end
 
