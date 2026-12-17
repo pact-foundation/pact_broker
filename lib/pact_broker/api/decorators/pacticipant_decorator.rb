@@ -44,7 +44,8 @@ module PactBroker
         end
 
         links :'pb:deployed-environments' do | context |
-          context[:deployed_versions]&.collect do | deployed_version |
+          # Skip any whose environment was deleted (by another request) after they were loaded.
+          context[:deployed_versions]&.select(&:environment)&.collect do | deployed_version |
             {
               title: "Version deployed to #{deployed_version.environment.display_name}",
               name: deployed_version.environment.display_name,

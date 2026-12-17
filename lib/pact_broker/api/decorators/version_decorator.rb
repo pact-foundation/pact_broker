@@ -81,7 +81,8 @@ module PactBroker
           # resource passes a version_id-keyed Hash, the single resource an Array).
           deployed_versions = context.dig(:deployed_versions)
           deployed_versions = deployed_versions[represented.id] if deployed_versions.is_a?(::Hash)
-          deployed_versions&.collect do | deployed_version |
+          # Skip any whose environment was deleted (by another request) after they were loaded.
+          deployed_versions&.select(&:environment)&.collect do | deployed_version |
             {
               title: "Version deployed to #{deployed_version.environment.display_name}",
               name: deployed_version.environment.display_name,
@@ -102,7 +103,8 @@ module PactBroker
           # resource passes a version_id-keyed Hash, the single resource an Array).
           released_versions = context.dig(:released_versions)
           released_versions = released_versions[represented.id] if released_versions.is_a?(::Hash)
-          released_versions&.collect do | released_version |
+          # Skip any whose environment was deleted (by another request) after they were loaded.
+          released_versions&.select(&:environment)&.collect do | released_version |
             {
               title: "Version released to #{released_version.environment.display_name}",
               name: released_version.environment.display_name,
