@@ -111,6 +111,37 @@ module PactBroker
               expect(subject[:_embedded]).to_not have_key(:'latest-version')
             end
           end
+
+          context "when the pacticipant is deployed" do
+            let(:pacticipant) do
+              td.create_environment("test", display_name: "Test")
+                .create_environment("deleted", display_name: "Deleted")
+                .create_consumer("Name")
+                .create_consumer_version("1")
+                .create_deployed_version_for_consumer_version(environment_name: "test")
+                .create_deployed_version_for_consumer_version(environment_name: "deleted")
+                .and_return(:consumer)
+            end
+
+            let(:deployed_versions) { PactBroker::Deployments::DeployedVersion.order(:id).all }
+
+            subject { JSON.parse PacticipantDecorator.new(pacticipant).to_json(user_options: { base_url: base_url, deployed_versions: deployed_versions }), symbolize_names: true }
+
+            it "includes a link to each environment it is deployed to" do
+              expect(subject[:_links][:'pb:deployed-environments'].collect { | link | link[:name] }).to eq ["Test", "Deleted"]
+            end
+
+            context "when an environment is deleted after the deployed versions were loaded" do
+              before do
+                deployed_versions
+                PactBroker::Deployments::EnvironmentService.delete(PactBroker::Deployments::Environment.find(name: "deleted").uuid)
+              end
+
+              it "leaves out the deployed version whose environment was deleted" do
+                expect(subject[:_links][:'pb:deployed-environments'].collect { | link | link[:name] }).to eq ["Test"]
+              end
+            end
+          end
         end
       end
     end
