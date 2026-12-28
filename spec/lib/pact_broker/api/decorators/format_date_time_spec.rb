@@ -14,7 +14,7 @@ module PactBroker
           end
 
           context "with a DateTime object" do
-            let(:date_time) { Time.parse("2022-02-14T15:18:00+14:00" )}
+            let(:date_time) { DateTime.parse("2022-02-14T15:18:00+14:00" )}
 
             it "converts the date to a string in utc" do
               expect(FormatDateTime.call(date_time)).to eq "2022-02-14T01:18:00+00:00"
