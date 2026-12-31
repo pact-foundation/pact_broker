@@ -1,4 +1,3 @@
-require "cgi"
 require "json"
 require "pact_broker/api/renderers/markdown"
 require "pact_broker/pacts/interactions/types"
@@ -14,6 +13,7 @@ module PactBroker
           MARKDOWN_BOLD_CHARACTERS = "**"
           ORDERED_KEYS = ["method", "path", "query", "status", "headers", "body"].freeze
           ASYNC_REQUEST = "ASYNC_REQUEST"
+          ANCHOR_UNSAFE_CHARACTERS = /[^\p{Alnum}_-]+/
 
           def initialize interaction, pact
             @interaction = interaction
@@ -23,11 +23,11 @@ module PactBroker
           def id
             @id ||= begin
               full_desc = if has_provider_state?
-                            "#{description} given #{provider_state_name}"
+                            "#{unescaped_description} given #{provider_state_name}"
                           else
-                            description
+                            unescaped_description
                           end
-              CGI.escapeHTML(full_desc.gsub(/\s+/, "_"))
+              full_desc.gsub(ANCHOR_UNSAFE_CHARACTERS, "_")
             end
           end
 
@@ -60,8 +60,7 @@ module PactBroker
           end
 
           def description start_of_sentence = false
-            return "" unless interaction["description"]
-            markdown_escape apply_capitals(interaction["description"].strip, start_of_sentence)
+            markdown_escape unescaped_description(start_of_sentence)
           end
 
           def request
@@ -80,6 +79,11 @@ module PactBroker
           private
 
           attr_reader :interaction, :pact
+
+          def unescaped_description start_of_sentence = false
+            return "" unless interaction["description"]
+            apply_capitals(interaction["description"].strip, start_of_sentence)
+          end
 
           def sync?
             interaction["type"] == PactBroker::Pacts::Interactions::Types::SYNCHRONOUS_MESSAGES
